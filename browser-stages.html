@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Browser Process</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .complete-pipeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+            padding: 20px;
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+        }
+
+        .pipeline-step {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .pipeline-step:hover {
+            transform: scale(1.05);
+        }
+
+        .step-number {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            margin: 0 auto 10px auto;
+        }
+
+        .process-stages {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .stage {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid;
+            transition: transform 0.3s ease;
+        }
+
+        .stage:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .network {
+            border-left-color: #e74c3c;
+        }
+
+        .security {
+            border-left-color: #f39c12;
+        }
+
+        .parsing {
+            border-left-color: #3498db;
+        }
+
+        .scripting {
+            border-left-color: #9b59b6;
+        }
+
+        .styling {
+            border-left-color: #1abc9c;
+        }
+
+        .layout {
+            border-left-color: #2ecc71;
+        }
+
+        .paint {
+            border-left-color: #f1c40f;
+        }
+
+        .composite {
+            border-left-color: #34495e;
+        }
+
+        .interaction {
+            border-left-color: #e67e22;
+        }
+
+        .stage-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stage-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+
+        .stage-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .stage-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .process-details {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .performance-impact {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 12px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            margin: 15px 0;
+            line-height: 1.8;
+            border: 1px solid #2d3748;
+            position: relative;
+        }
+
+        .code-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 12px 12px 0 0;
+        }
+
+        /* Syntax highlighting */
+        .keyword {
+            color: #f7fafc;
+            font-weight: bold;
+        }
+
+        .string {
+            color: #68d391;
+        }
+
+        .comment {
+            color: #a0aec0;
+            font-style: italic;
+        }
+
+        .number {
+            color: #fbb6ce;
+        }
+
+        .property {
+            color: #90cdf4;
+        }
+
+        .selector {
+            color: #fed7d7;
+        }
+
+        .tag {
+            color: #fbb6ce;
+        }
+
+        .attribute {
+            color: #faf089;
+        }
+
+        .value {
+            color: #68d391;
+        }
+
+        .function {
+            color: #e9d8fd;
+        }
+
+        .operator {
+            color: #fbb6ce;
+        }
+
+        .timing-info {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .optimization-tips {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #856404;
+        }
+
+        .critical-path {
+            background: linear-gradient(45deg, #ff4757, #ff6b7a);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .metric {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .waterfall {
+            background: #f1f8ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .waterfall-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .waterfall-bar {
+            height: 20px;
+            border-radius: 10px;
+            margin-left: 10px;
+            position: relative;
+            min-width: 100px;
+        }
+
+        .dns {
+            background: #ff6b6b;
+        }
+
+        .tcp {
+            background: #4ecdc4;
+        }
+
+        .request {
+            background: #45b7d1;
+        }
+
+        .response {
+            background: #96ceb4;
+        }
+
+        .dom-parse {
+            background: #feca57;
+        }
+
+        .css-parse {
+            background: #ff9ff3;
+        }
+
+        .js-exec {
+            background: #54a0ff;
+        }
+
+        .render {
+            background: #5f27cd;
+        }
+
+        ul {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        .interactive-demo {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .demo-button {
+            background: white;
+            color: #0984e3;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .demo-button:hover {
+            transform: scale(1.05);
+        }
+
+        .step-list {
+            counter-reset: step-counter;
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .step-list li {
+            counter-increment: step-counter;
+            margin: 12px 0;
+            padding-left: 35px;
+            position: relative;
+        }
+
+        .step-list li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: #667eea;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .code-title {
+            color: #a0aec0;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            font-weight: normal;
+        }
+
+        .critical-path {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+
+        .waterfall {
+            max-width: 900px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .waterfall h4 {
+            margin: 0 0 12px 0;
+            font-weight: 600;
+        }
+
+        .waterfall-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 8px 0;
+        }
+
+        /* left label */
+        .waterfall-item .label {
+            width: 140px;
+            /* consistent label column */
+            flex: 0 0 140px;
+            font-weight: 600;
+            color: #222;
+        }
+
+        /* bar visuals */
+        .waterfall-bar {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 8px;
+            min-height: 28px;
+            line-height: 1;
+            border-radius: 6px;
+            color: #fff;
+            /* visible text on bars */
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08) inset;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* distinct colors for types (high contrast) */
+        .waterfall-bar.dns {
+            background: linear-gradient(180deg, #2b7cff, #1f5fd9);
+        }
+
+        .waterfall-bar.request {
+            background: linear-gradient(180deg, #ff9f43, #ff7a00);
+        }
+
+        .waterfall-bar.dom-parse {
+            background: linear-gradient(180deg, #6c5ce7, #4b3ecf);
+        }
+
+        .waterfall-bar.css-parse {
+            background: linear-gradient(180deg, #00b894, #01976f);
+        }
+
+        .waterfall-bar.js-exec {
+            background: linear-gradient(180deg, #fd79a8, #e84393);
+        }
+
+        .waterfall-bar.render {
+            background: linear-gradient(180deg, #00bcd4, #008b95);
+        }
+
+        .waterfall-bar.response {
+            background: linear-gradient(180deg, #ffa502, #ff7b00);
+        }
+
+        /* if bar is very narrow, push label outside for readability */
+        .waterfall-item .waterfall-bar:empty {
+            min-width: 40px;
+        }
+
+        /* responsiveness */
+        @media (max-width: 640px) {
+            .waterfall-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+
+            .waterfall-item .label {
+                width: auto;
+                flex: none;
+            }
+
+            .waterfall-bar {
+                width: 100% !important;
+            }
+        }
+
+
+        @media (max-width: 768px) {
+            .stage-content {
+                grid-template-columns: 1fr;
+            }
+
+            .complete-pipeline {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .code-block {
+                font-size: 0.8em;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1><a href="https://frontend-frameworks.hashnode.space/default-guide/the-epic-journey-from-typing-a-url-to-seeing-magic-on-your-screen?t=1761307594163">🌐 Complete Browser Process: Network to Pixels</a></h1>
+
+        <div class="complete-pipeline">
+            <div class="pipeline-step">
+                <div class="step-number">1</div>
+                DNS Lookup
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">2</div>
+                TCP Connection
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">3</div>
+                HTTP Request
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">4</div>
+                Security Checks
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">5</div>
+                Resource Loading
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">6</div>
+                HTML Parsing
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">7</div>
+                CSS Parsing
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">8</div>
+                JavaScript Execution
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">9</div>
+                Style Calculation
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">10</div>
+                Layout/Reflow
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">11</div>
+                Paint
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">12</div>
+                Composite
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">13</div>
+                Display & Interaction
+            </div>
+        </div>
+
+        <div class="critical-path">
+            <h3>🚨 Critical Rendering Path</h3>
+            <p>The sequence of steps the browser must complete to render the initial view of a webpage. Optimizing this
+                path is crucial for performance.</p>
+            <div class="metric-grid">
+                <div class="metric">
+                    <strong>Time to First Byte (TTFB)</strong><br>
+                    Network + Server Response
+                </div>
+                <div class="metric">
+                    <strong>First Contentful Paint (FCP)</strong><br>
+                    First content appears
+                </div>
+                <div class="metric">
+                    <strong>Largest Contentful Paint (LCP)</strong><br>
+                    Main content loads
+                </div>
+                <div class="metric">
+                    <strong>Time to Interactive (TTI)</strong><br>
+                    Page becomes interactive
+                </div>
+            </div>
+        </div>
+
+        <div class="process-stages">
+            <!-- Stage 1: Network Layer -->
+            <div class="stage network">
+                <div class="stage-header">
+                    <div class="stage-icon">🌐</div>
+                    <div class="stage-title">Phase 1: Network Layer (0-2000ms)</div>
+                </div>
+                <div class="stage-content">
+                    <div class="process-details">
+                        <h4>🔍 What Happens:</h4>
+                        <div class="code-block">
+                            <div class="code-title">Network Request Sequence</div>
+                            <ol class="step-list">
+                                <li><span class="keyword">DNS Lookup:</span> <span class="string">domain.com</span> →
+                                    <span class="value">IP address</span>
+                                </li>
+                                <li><span class="keyword">TCP Handshake:</span> Establish connection</li>
+                                <li><span class="keyword">TLS Handshake:</span> Secure connection (HTTPS)</li>
+                                <li><span class="keyword">HTTP Request:</span> Send request headers</li>
+                                <li><span class="keyword">Server Processing:</span> Generate response</li>
+                                <li><span class="keyword">HTTP Response:</span> Receive headers + body</li>
+                            </ol>
+                        </div>
+                        <div class="timing-info">
+                            <strong>⏱️ Typical Timings:</strong>
+                            <ul>
+                                <li>DNS Lookup: 20-120ms</li>
+                                <li>TCP Handshake: 20-100ms</li>
+                                <li>TLS Handshake: 100-300ms</li>
+                                <li>Server Response: 100-1000ms</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="performance-impact">
+                        <h4>⚡ Performance Impact:</h4>
+                        <ul>
+                            <li><strong>TTFB (Time to First Byte):</strong> Directly affects when parsing can begin</li>
+                            <li><strong>Latency:</strong> Geographic distance to server</li>
+                            <li><strong>Bandwidth:</strong> Affects large resource download</li>
+                            <li><strong>Connection Reuse:</strong> HTTP/2 multiplexing vs HTTP/1.1 serial</li>
+                        </ul>
+                        <div class="code-block">
+                            <div class="code-title">HTTP Protocol Comparison</div>
+                            <span class="comment">// HTTP/2 vs HTTP/1.1 impact</span><br />
+                            <span class="property">HTTP/1.1:</span> <span class="number">6</span> parallel connections
+                            max<br />
+                            <span class="property">HTTP/2:</span> Unlimited multiplexed streams<br />
+                            <span class="property">HTTP/3:</span> QUIC protocol, faster handshake<br />
+                        </div>
+                    </div>
+                </div>
+                <div class="optimization-tips">
+                    <strong>🚀 Optimization Strategies:</strong>
+                    <ul>
+                        <li><strong>DNS Prefetch:</strong>
+                            <code>&lt;link rel="dns-prefetch" href="//cdn.example.com"&gt;</code>
+                        </li>
+                        <li><strong>Preconnect:</strong>
+                            <code>&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;</code>
+                        </li>
+                        <li><strong>CDN Usage:</strong> Reduce geographic latency</li>
+                        <li><strong>HTTP/2 Server Push:</strong> Push critical resources proactively</li>
+                        <li><strong>Resource Hints:</strong> Help browser make networking decisions</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Stage 2: Security & Resource Loading -->
+            <div class="stage security">
+                <div class="stage-header">
+                    <div class="stage-icon">🔒</div>
+                    <div class="stage-title">Phase 2: Security & Resource Loading (10-500ms)</div>
+                </div>
+                <div class="stage-content">
+                    <div class="process-details">
+                        <h4>🛡️ Security Checks:</h4>
+                        <div class="code-block">
+                            <div class="code-title">Security Validation Process</div>
+                            <span class="number">1.</span> <span class="keyword">CORS</span> (Cross-Origin Resource
+                            Sharing)<br />
+                            • Preflight requests for complex CORS<br />
+                            • Origin header validation<br /><br />
+
+                            <span class="number">2.</span> <span class="keyword">CSP</span> (Content Security
+                            Policy)<br />
+                            • Script source validation<br />
+                            • Inline script blocking<br /><br />
+
+                            <span class="number">3.</span> <span class="keyword">Certificate Validation</span><br />
+                            • SSL/TLS certificate chain<br />
+                            • Certificate transparency logs<br /><br />
+
+                            <span class="number">4.</span> <span class="keyword">Mixed Content Detection</span><br />
+                            • HTTP resources on HTTPS pages<br /><br />
+                        </div>
+                        <h4>📦 Resource Prioritization:</h4>
+                        <div class="code-block">
+                            <div class="code-title">Browser Resource Priority Queue</div>
+                            <span class="keyword">High Priority:</span> <span class="value">HTML, CSS,
+                                Fonts</span><br />
+                            <span class="keyword">Medium Priority:</span> <span class="value">Scripts, XHR</span><br />
+                            <span class="keyword">Low Priority:</span> <span class="value">Images, Media</span><br />
+                            <span class="keyword">Lowest:</span> <span class="value">Prefetch resources</span><br />
+                        </div>
+                    </div>
+                    <div class="performance-impact">
+                        <h4>⚡ Performance Impact:</h4>
+                        <ul>
+                            <li><strong>CORS Preflight:</strong> Extra round-trip for complex requests</li>
+                            <li><strong>CSP Violations:</strong> Blocked resources can break functionality</li>
+                            <li><strong>Mixed Content:</strong> Insecure resources blocked on HTTPS</li>
+                            <li><strong>Resource Loading:</strong> Browser downloads CSS, JS, images</li>
+                        </ul>
+                        <div class="waterfall">
+                            <div class="waterfall-item">
+                                <span style="width: 100px;">HTML</span>
+                                <div class="waterfall-bar response" style="width: 200px;"></div>
+                                <span>200ms</span>
+                            </div>
+                            <div class="waterfall-item">
+                                <span style="width: 100px;">CSS</span>
+                                <div class="waterfall-bar css-parse" style="width: 150px;"></div>
+                                <span>150ms</span>
+                            </div>
+                            <div class="waterfall-item">
+                                <span style="width: 100px;">JavaScript</span>
+                                <div class="waterfall-bar js-exec" style="width: 300px;"></div>
+                                <span>300ms</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="warning">
+                    <strong>⚠️ Critical Blocking:</strong> CSS and synchronous JavaScript block rendering. The browser
+                    won't paint until critical CSS is loaded and parsed.
+                </div>
+            </div>
+
+            <!-- Stage 3: HTML Parsing -->
+            <div class="stage parsing">
+                <div class="stage-header">
+                    <div class="stage-icon">📄</div>
+                    <div class="stage-title">Phase 3: HTML Parsing (5-100ms)</div>
+                </div>
+                <div class="stage-content">
+                    <div class="process-details">
+                        <h4>🔍 Parsing Process:</h4>
+                        <div class="code-block">
+                            <div class="code-title">Input: Raw HTML Document</div>
+                            <span class="tag">&lt;!DOCTYPE html&gt;</span>
+                            <span class="tag">&lt;html&gt;</span>
+                            <span class="tag">&lt;head&gt;</span>
+                            <br />
+                            <span class="tag">&lt;link</span> <span class="attribute">rel</span>=<span
+                                class="string">"stylesheet"</span> <span class="attribute">href</span>=<span
+                                class="string">"style.css"</span><span class="tag">&gt;</span>
+                            <br />
+                            <span class="tag">&lt;script</span> <span class="attribute">src</span>=<span
+                                class="string">"app.js"</span><span class="tag">&gt;&lt;/script&gt;</span>
+                            <br /><span class="tag">&lt;/head&gt;</span>
+                            <br /><span class="tag">&lt;body&gt;</span>
+                            <br /><span class="tag">&lt;div</span> <span class="attribute">id</span>=<span
+                                class="string">"app"</span><span class="tag">&gt;&lt;/div&gt;</span>
+                            <br /><span class="tag">&lt;/body&gt;</span>
+                            <br /><span class="tag">&lt;/html&gt;</span>
+                        </div>
+                        <div class="code-block">
+                            <div class="code-title">Parsing Pipeline</div>
+                            <br /><span class="number">1.</span> <span class="keyword">Bytes</span> → <span
+                                class="keyword">Characters</span> (UTF-8 decode)
+                            <br /><span class="number">2.</span> <span class="keyword">Characters</span> → <span
+                                class="keyword">Tokens</span> (<span class="tag">&lt;div&gt;</span>, <span
+                                class="attribute">id</span>=<span class="string">"app"</span>)
+                            <br /> <span class="number">3.</span> <span class="keyword">Tokens</span> → <span
+                                class="keyword">Nodes</span> (Element nodes)
+                            <br /><span class="number">4.</span> <span class="keyword">Nodes</span> → <span
+                                class="keyword">DOM Tree</span> (Hierarchical structure)
+
+                            <br /><span class="comment">// DOM Tree Result:</span>
+                            <br /> <span class="keyword">html</span>
+                            <br />├── <span class="keyword">head</span>
+                            <br />│ ├── <span class="property">link</span>[<span class="attribute">rel</span>=<span
+                                class="string">"stylesheet"</span>]
+                            <br /> │ └── <span class="property">script</span>[<span class="attribute">src</span>=<span
+                                class="string">"app.js"</span>]
+                            └<br />── <span class="keyword">body</span>
+                            <br />└── <span class="property">div</span>[<span class="attribute">id</span>=<span
+                                class="string">"app"</span>]
+                        </div>
+                    </div>
+                    <div class="performance-impact">
+                        <h4>⚡ Performance Impact:</h4>
+                        <ul>
+                            <li><strong>Incremental Parsing:</strong> Browser starts parsing before full download</li>
+                            <li><strong>Parser Blocking:</strong> Synchronous scripts halt parsing</li>
+                            <li><strong>Preload Scanner:</strong> Looks ahead for resources while parsing</li>
+                            <li><strong>DOM Construction:</strong> Memory allocation for nodes</li>
+                        </ul>
+                        <div class="code-block">
+                            <div class="code-title">Parser Blocking Scenarios</div>
+                            <span class="comment">// Script loading behavior</span>
+                            <br /><span class="tag">&lt;script</span> <span class="attribute">src</span>=<span
+                                class="string">"app.js"</span><span class="tag">&gt;&lt;/script&gt;</span> <span
+                                class="comment">// BLOCKS parsing</span>
+                            <br /><span class="tag">&lt;script</span> <span class="attribute">async</span> <span
+                                class="attribute">src</span>=<span class="string">"app.js"</span><span
+                                class="tag">&gt;&lt;/script&gt;</span> <span class="comment">// Non-blocking</span>
+                            <br /><span class="tag">&lt;script</span> <span class="attribute">defer</span> <span
+                                class="attribute">src</span>=<span class="string">"app.js"</span><span
+                                class="tag">&gt;&lt;/script&gt;</span> <span class="comment">// Non-blocking</span>
+
+                            <br /><span class="tag">&lt;link</span> <span class="attribute">rel</span>=<span
+                                class="string">"stylesheet"</span> <span class="attribute">href</span>=<span
+                                class="string">"style.css"</span><span class="tag">&gt;</span> <span class="comment">//
+                                BLOCKS rendering</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="optimization-tips">
+                    <strong>🚀 Optimization Strategies:</strong>
+                    <ul>
+                        <li><strong>Async/Defer Scripts:</strong> Prevent parser blocking</li>
+                        <li><strong>Critical CSS Inline:</strong> Embed critical styles in HTML</li>
+                        <li><strong>Preload Important Resources:</strong> <code>&lt;link rel="preload"&gt;</code></li>
+                        <li><strong>Minimize DOM Depth:</strong> Flatten HTML structure</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Stage 4: CSS Parsing -->
+            <div class="stage parsing">
+                <div class="stage-header">
+                    <div class="stage-icon">🎨</div>
+                    <div class="stage-title">Phase 4: CSS Parsing & CSSOM (10-200ms)</div>
+                </div>
+                <div class="stage-content">
+                    <div class="process-details">
+                        <h4>🎯 CSSOM Construction:</h4>
+                        <div class="code-block">
+                            <div class="code-title">Input: CSS Rules</div>
+                            <br /><span class="selector">.container</span> { <span class="property">width</span>: <span
+                                class="value">100%</span>; }
+                            <br /> <span class="selector">h1</span> {
+                            <br /><span class="property">font-size</span>: <span class="value">2em</span>;
+                            <br /><span class="property">color</span>: <span class="value">#333</span>;
+                            }
+                            <br /><span class="selector">.button:hover</span> { <span
+                                class="property">background</span>:
+                            <br /><span class="value">blue</span>; }
+                        </div>
+                        <div class="code-block">
+                            <div class="code-title">CSSOM Processing Pipeline</div>
+                            <br /><span class="number">1.</span> <span class="keyword">Tokenize</span> CSS syntax
+                            <br /><span class="number">2.</span> <span class="keyword">Parse</span> selectors and
+                            declarations
+                            <br /><span class="number">3.</span> <span class="keyword">Build</span> CSSOM tree structure
+                            <br /><span class="number">4.</span> <span class="keyword">Handle</span> cascade and
+                            specificity
+
+                            <br /><span class="comment">// CSSOM Result:</span>
+                            <br /><span class="keyword">StyleSheet</span>
+                            <br />├── <span class="selector">.container</span> { <span class="property">width</span>:
+                            <span class="value">100%</span> }
+                            <br /> ├── <span class="selector">h1</span> { <span class="property">font-size</span>: <span
+                                class="value">2em</span>; <span class="property">color</span>: <span
+                                class="value">#333</span> }
+                            <br />└── <span class="selector">.button:hover</span> { <span
+                                class="property">background</span>:
+                            <span class="value">blue</span> }
+                        </div>
+                    </div>
+                    <div class="performance-impact">
+                        <h4>⚡ Performance Impact:</h4>
+                        <ul>
+                            <li><strong>Render Blocking:</strong> CSS blocks rendering completely</li>
+                            <li><strong>Selector Complexity:</strong> Complex selectors slow parsing</li>
+                            <li><strong>CSS Size:</strong> Large stylesheets increase parse time</li>
+                            <li><strong>Font Loading:</strong> @font-face declarations trigger downloads</li>
+                        </ul>
+                        <div class="code-block">
+                            <div class="code-title">Selector Performance Impact</div>
+                            <br /><span class="selector">.fast</span> { } <span class="comment">// ⚡ Fast</span>
+                            <br /> <span class="selector">.container .item</span> { } <span class="comment">// 🐌
+                                Slower</span>
+                            <br /><span class="selector">.nav ul li a:hover</span> { } <span class="comment">// 🐌 Much
+                                slower</span>
+                            <br /><span class="selector">*[data-attribute^="prefix"]</span> { } <span class="comment">//
+                                🐌
+                                Slowest</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="warning">
+                    <strong>⚠️ CSS Blocks Rendering:</strong> The browser cannot render any content until all CSS in the
+                    `&lt;head&gt;` is downloaded and parsed. This is why CSS should be optimized for the critical
+                    rendering path.
+                </div>
+            </div>
+
+            <!-- Stage 5: JavaScript Execution -->
+            <div class="stage scripting">
+                <div class="stage-header">
+                    <div class="stage-icon">⚡</div>
+                    <div class="stage-title">Phase 5: JavaScript Execution (10-1000ms+)</div>
+                </div>
+                <div class="stage-content">
+                    <div class="process-details">
+                        <h4>🔄 JS Execution Phases:</h4>
+                        <div class="code-block">
+                            <div class="code-title">JavaScript Processing Pipeline</div>
+                            <br /><span class="number">1.</span> <span class="keyword">Script Download</span> (if
+                            external)
+                            <br /><span class="number">2.</span> <span class="keyword">Parse:</span> Source → Abstract
+                            Syntax
+                            Tree
+                            <br /><span class="number">3.</span> <span class="keyword">Compile:</span> AST → Bytecode
+                            <br /><span class="number">4.</span> <span class="keyword">Execute:</span> Run JavaScript
+                            code
+                            <br /><span class="number">5.</span> <span class="keyword">DOM Manipulation</span> (if any)
+                        </div>
+                        <div class="code-block">
+                            <div class="code-title">Example: Dynamic DOM Modification</div>
+                            <br /><span class="comment">// This modifies the DOM and triggers re-rendering</span>
+                            <br /><span class="keyword">document</span>.<span
+                                class="function">getElementById</span>(<span class="string">'app'</span>).<span
+                                class="property">innerHTML</span> =
+                            <br /><span class="string">'&lt;div&gt;Dynamic content&lt;/div&gt;'</span>;
+
+                            <br /><span class="comment">// This triggers:</span>
+                            <br /><span class="comment">// → Style recalculation</span>
+                            <br /><span class="comment">// → Layout recalculation</span>
+                            <br /><span class="comment">// → Paint</span>
+                            <br /><span class="comment">// → Composite</span>
+                        </div>
+                    </div>
+                    <div class="performance-impact">
+                        <h4>⚡ Performance Impact:</h4>
+                        <ul>
+                            <li><strong>Main Thread Blocking:</strong> Synchronous JS blocks everything</li>
+                            <li><strong>DOM Mutations:</strong> Can trigger expensive re-rendering</li>
+                            <li><strong>Event Listeners:</strong> Setup affects interaction responsiveness</li>
+                            <li><strong>Third-party Scripts:</strong> Unpredictable performance impact</li>
+                        </ul>
+                        <div class="code-block">
+                            <div class="code-title">Performance-Impacting Operations</div>
+                            <span class="comment">// Layout-triggering operations</span>
+                            <br /><span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">width</span> = <span class="string">'100px'</span>; <span
+                                class="comment">// Triggers layout</span>
+                            <br /><span class="property">element</span>.<span class="property">offsetWidth</span>; <span
+                                class="comment">// Forces sync layout</span>
+                            <br /><span class="function">setTimeout</span>(() => {}, <span class="number">0</span>);
+                            <span class="comment">// Defers to next event loop</span>
+
+                            <br /><span class="comment">// React Virtual DOM batches updates:</span>
+                            <br /><span class="function">setState</span>({<span class="property">count</span>: <span
+                                class="number">1</span>});
+                            <br /><span class="function">setState</span>({<span class="property">name</span>: <span
+                                class="string">'John'</span>}); <span class="comment">// Batched into single
+                                render</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="optimization-tips">
+                    <strong>🚀 JavaScript Optimization:</strong>
+                    <ul>
+                        <li><strong>Code Splitting:</strong> Load only necessary JavaScript</li>
+                        <li><strong>Tree Shaking:</strong> Remove unused code</li>
+                        <li><strong>Web Workers:</strong> Offload heavy computation</li>
+                        <li><strong>Debounce/Throttle:</strong> Limit expensive operations</li>
+                        <li><strong>Lazy Loading:</strong> Defer non-critical scripts</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Stage 6: Style Calculation -->
+            <div class="stage styling">
+                <div class="stage-header">
+                    <div class="stage-icon">🎭</div>
+                    <div class="stage-title">Phase 6: Style Calculation/Recalc (5-50ms)</div>
+                </div>
+                <div class="stage-content">
+                    <div class="process-details">
+                        <h4>🎯 Style Resolution Process:</h4>
+                        <div class="code-block">
+                            <div class="code-title">Style Computation Input</div>
+                            <br /><span class="keyword">Input:</span> DOM + CSSOM + User Agent Styles
+
+                            <br /><span class="comment">For each DOM element:</span>
+                            <br /><span class="number">1.</span> <span class="keyword">Selector Matching</span>
+                            <br />• Match CSS selectors to elements
+                            <br />• Calculate specificity weights
+
+                            <br /><span class="number">2.</span> <span class="keyword">Property Resolution</span>
+                            <br />• Resolve inheritance (color, font-family)
+                            <br />• Apply cascade rules
+                            <br />• Compute final values
+
+                            <br /><span class="number">3.</span> <span class="keyword">Unit Conversion</span>
+                            <br />• <span class="value">em/rem</span> → <span class="value">px</span> (based on
+                            font-size)
+                            <br />• <span class="value">%</span> → <span class="value">px</span> (based on parent
+                            dimensions)
+                            <br />• <span class="value">vh/vw</span> → <span class="value">px</span> (based on viewport)
+
+                            <br /><span class="keyword">Output:</span> Computed styles for every element
+                        </div>
+                    </div>
+                    <div class="performance-impact">
+                        <h4>⚡ Performance Impact:</h4>
+                        <ul>
+                            <li><strong>Selector Complexity:</strong> Deep nesting increases computation</li>
+                            <li><strong>Element Count:</strong> More DOM nodes = more calculations</li>
+                            <li><strong>Style Invalidation:</strong> Changes can cascade to children</li>
+                            <li><strong>Pseudo-selectors:</strong> :hover, :focus require state tracking</li>
+                        </ul>
+                        <div class="code-block">
+                            <div class="code-title">Computed Style Example</div>
+                            <br /><span class="selector">h1</span> {
+                            <br /><span class="comment">/* Input styles */</span>
+                            <br /><span class="property">font-size</span>: <span class="value">2em</span>;
+                            <br /><span class="property">color</span>: <span class="value">#333</span>;
+                            <br /><span class="property">margin</span>: <span class="value">auto</span>;
+
+                            <br /><span class="comment">/* Computed output */</span>
+                            <br /><span class="property">fontSize</span>: <span class="string">"32px"</span>, <span
+                                class="comment">// 2em * 16px base</span>
+                            <br /><span class="property">color</span>: <span class="string">"rgb(51, 51, 51)"</span>,
+                            <span class="comment">// #333 converted</span>
+                            <br /><span class="property">marginTop</span>: <span class="string">"0px"</span>, <span
+                                class="comment">// auto resolved</span>
+                            <br /><span class="property">marginRight</span>: <span class="string">"0px"</span>,
+                            <br /><span class="property">marginBottom</span>: <span class="string">"0px"</span>,
+                            <br /><span class="property">marginLeft</span>: <span class="string">"0px"</span>,
+                            <br /><span class="property">fontFamily</span>: <span class="string">"Times, serif"</span>,
+                            <span class="comment">// inherited</span>
+                            <br /><span class="property">display</span>: <span class="string">"block"</span>, <span
+                                class="comment">// default</span>
+                            <br /><span class="comment">// ... 200+ more properties</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="timing-info">
+                    <strong>⏱️ When Style Recalc Triggers:</strong>
+                    <ul>
+                        <li>Adding/removing DOM elements</li>
+                        <li>Changing CSS classes or inline styles</li>
+                        <li>Pseudo-class state changes (:hover, :focus)</li>
+                        <li>Media query changes (viewport resize)</li>
+                        <li>Custom property (CSS variable) updates</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Stage 7: Layout/Reflow -->
+            <div class="stage layout">
+                <div class="stage-header">
+                    <div class="stage-icon">📐</div>
+                    <div class="stage-title">Phase 7: Layout/Reflow (5-100ms)</div>
+                </div>
+                <div class="stage-content">
+                    <div class="process-details">
+                        <h4>📏 Layout Calculation:</h4>
+                        <div class="code-block">
+                            <div class="code-title">Layout Processing Input</div>
+                            <br /><span class="keyword">Input:</span> Computed Styles + Viewport Dimensions
+
+                            <br /><span class="comment">For each element:</span>
+                            <br /><span class="number">1.</span> <span class="keyword">Box Model Calculation</span>
+                            <br />• <span class="property">Content box:</span> width/height of content
+                            <br />• <span class="property">Padding box:</span> content + padding
+                            <br /> • <span class="property">Border box:</span> padding + border
+                            <br /> • <span class="property">Margin box:</span> border + margin<br />
+
+                            <br /> <span class="number">2.</span> <span class="keyword">Positioning Context</span>
+                            <br /> • Normal document flow
+                            <br /> • Floated elements
+                            <br /> • Positioned elements (absolute/fixed)
+                            <br /> • Flexbox/Grid containers<br />
+
+                            <br /><span class="number">3.</span> <span class="keyword">Size Resolution</span>
+                            <br /> • Resolve auto dimensions
+                            <br /> • Handle min/max constraints
+                            <br />• Calculate percentage-based sizes
+
+                            <br /> <span class="keyword">Output:</span> Exact pixel coordinates for every element
+                        </div>
+                    </div>
+                    <div class="performance-impact">
+                        <h4>⚡ Performance Impact:</h4>
+                        <ul>
+                            <li><strong>Layout Scope:</strong> Changes can affect entire page</li>
+                            <li><strong>Synchronous Operation:</strong> Blocks main thread completely</li>
+                            <li><strong>Cascade Effects:</strong> Parent changes affect all children</li>
+                            <li><strong>Complex Layouts:</strong> Flexbox/Grid more expensive than simple flow</li>
+                        </ul>
+                        <div class="code-block">
+                            <div class="code-title">Layout Triggers (Most Expensive)</div>
+                            <br /><span class="comment">// These properties trigger layout recalculation</span>
+                            <br /><span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">width</span> = <span class="string">'100px'</span>;
+                            <br /><span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">height</span> = <span class="string">'200px'</span>;
+                            <br /><span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">padding</span> = <span class="string">'10px'</span>;
+                            <br /><span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">margin</span> = <span class="string">'5px'</span>;
+                            <br /><span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">border</span> = <span class="string">'1px solid red'</span>;
+                            <br /><span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">left</span> = <span class="string">'50px'</span>; <span
+                                class="comment">// positioned elements</span>
+                            <br /><span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">fontSize</span> = <span class="string">'20px'</span>; <span
+                                class="comment">// affects line height</span><br />
+
+                            <br /><span class="comment">// Forces immediate layout calculation</span>
+                            <br /><span class="keyword">const</span> <span class="property">width</span> = <span
+                                class="property">element</span>.<span class="property">offsetWidth</span>;
+                            <br /><span class="keyword">const</span> <span class="property">height</span> = <span
+                                class="property">element</span>.<span class="property">scrollHeight</span>;
+                        </div>
+                    </div>
+                </div>
+                <div class="optimization-tips">
+                    <strong>🚀 Layout Optimization:</strong>
+                    <ul>
+                        <li><strong>Avoid Layout Triggers:</strong> Use transform/opacity instead of changing geometry
+                        </li>
+                        <li><strong>Batch DOM Reads/Writes:</strong> Group layout-triggering operations</li>
+                        <li><strong>Use CSS Containment:</strong> `contain: layout` isolates layout scope</li>
+                        <li><strong>Virtual Scrolling:</strong> Render only visible items in long lists</li>
+                        <li><strong>Flexbox vs Grid:</strong> Choose appropriate layout method for use case</li>
+                    </ul>
+                </div>
+                <div class="warning">
+                    <strong>⚠️ Layout Thrashing:</strong> Reading layout properties (offsetWidth, scrollTop) immediately
+                    after changing styles forces synchronous layout calculation, which can cause severe performance
+                    issues.
+                </div>
+            </div>
+
+            <!-- Stage 8: Paint -->
+            <div class="stage paint">
+                <div class="stage-header">
+                    <div class="stage-icon">🎨</div>
+                    <div class="stage-title">Phase 8: Paint (10-100ms)</div>
+                </div>
+                <div class="stage-content">
+                    <div class="process-details">
+                        <h4>🖌️ Paint Process:</h4>
+                        <div class="code-block">
+                            <div class="code-title">Paint Operations Pipeline</div>
+                            <br />
+
+                            <span class="keyword">Input:</span> Layout Information + Visual Styles
+                            <br /><br />
+
+                            <span class="comment">Paint Operations:</span>
+                            <br />
+
+                            <span class="number">1.</span> <span class="keyword">Background Fill</span><br />
+                            • Solid colors, gradients, images<br />
+                            • Background-size, position, repeat
+                            <br /><br />
+
+                            <span class="number">2.</span> <span class="keyword">Border Rendering</span><br />
+                            • Border styles, colors, radius<br />
+                            • Box-shadow, outline effects
+                            <br /><br />
+
+                            <span class="number">3.</span> <span class="keyword">Text Rendering</span><br />
+                            • Font rasterization<br />
+                            • Text-shadow, decorations<br />
+                            • Subpixel rendering/antialiasing
+                            <br /><br />
+
+                            <span class="number">4.</span> <span class="keyword">Image Decoding</span><br />
+                            • JPEG, PNG, WebP, SVG<br />
+                            • Image scaling, filters
+                            <br /><br />
+
+                            <span class="number">5.</span> <span class="keyword">Effect Application</span><br />
+                            • CSS filters (blur, brightness)<br />
+                            • Clip-path, mask properties
+                            <br /><br />
+
+                            <span class="keyword">Output:</span> Pixel data for each layer
+                        </div>
+
+                    </div>
+                    <div class="performance-impact">
+                        <h4>⚡ Performance Impact:</h4>
+                        <ul>
+                            <li><strong>Paint Complexity:</strong> Gradients, shadows, filters are expensive</li>
+                            <li><strong>Paint Area:</strong> Large elements take longer to paint</li>
+                            <li><strong>Layer Count:</strong> Too many layers use excess memory</li>
+                            <li><strong>Image Decoding:</strong> Large images can block painting</li>
+                        </ul>
+
+                        <div class="code-block">
+                            <div class="code-title">Paint Performance Examples</div>
+                            <br />
+
+                            <span class="comment">// Paint triggers (moderate cost)</span><br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">color</span> =
+                            <span class="string">'red'</span>;<br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">backgroundColor</span> =
+                            <span class="string">'blue'</span>;<br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">visibility</span> =
+                            <span class="string">'hidden'</span>;<br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">boxShadow</span> =
+                            <span class="string">'0 0 10px black'</span>;
+                            <br /><br />
+
+                            <span class="comment">// Expensive paint operations</span><br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">filter</span> =
+                            <span class="string">'blur(5px)'</span>;<br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">background</span> =
+                            <span class="string">'linear-gradient(...)'</span>;<br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">borderRadius</span> =
+                            <span class="string">'50%'</span>;
+                            <br /><br />
+
+                            <span class="comment">// Paint-free operations (composite only)</span><br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">transform</span> =
+                            <span class="string">'translateX(100px)'</span>;<br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">opacity</span> =
+                            <span class="string">'0.5'</span>;
+                        </div>
+                    </div>
+
+                </div>
+                <div class="optimization-tips">
+                    <strong>🚀 Paint Optimization:</strong>
+                    <ul>
+                        <li><strong>Minimize Paint Area:</strong> Use `will-change` for animated elements</li>
+                        <li><strong>Optimize Images:</strong> Use appropriate formats and sizes</li>
+                        <li><strong>Avoid Expensive Properties:</strong> Complex box-shadows, filters during animations
+                        </li>
+                        <li><strong>Layer Management:</strong> Create layers strategically for animations</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Stage 9: Composite -->
+            <div class="stage composite">
+                <div class="stage-header">
+                    <div class="stage-icon">🔧</div>
+                    <div class="stage-title">Phase 9: Composite (2-10ms)</div>
+                </div>
+
+                <div class="stage-content">
+                    <div class="process-details">
+                        <h4>🎭 Compositing Process:</h4>
+
+                        <div class="code-block">
+                            <div class="code-title">Compositing Pipeline</div>
+                            <br />
+
+                            <span class="keyword">Input:</span> Painted Layers + Stacking Context
+                            <br /><br />
+
+                            <span class="comment">Compositing Steps:</span><br />
+
+                            <span class="number">1.</span> <span class="keyword">Layer Organization</span><br />
+                            • Group elements into compositor layers<br />
+                            • Determine stacking order (z-index)<br />
+                            • Handle 3D transforms, opacity
+                            <br /><br />
+
+                            <span class="number">2.</span> <span class="keyword">GPU Upload</span><br />
+                            • Send layer textures to GPU<br />
+                            • Manage GPU memory efficiently
+                            <br /><br />
+
+                            <span class="number">3.</span> <span class="keyword">Transform Application</span><br />
+                            • Apply 3D transforms, perspective<br />
+                            • Handle transform-origin, rotate, scale
+                            <br /><br />
+
+                            <span class="number">4.</span> <span class="keyword">Final Composition</span><br />
+                            • Blend layers with opacity<br />
+                            • Apply clip regions, masks<br />
+                            • Generate final framebuffer
+                            <br /><br />
+
+                            <span class="keyword">Output:</span> Complete rendered frame ready for display
+                        </div>
+                    </div>
+
+                    <div class="performance-impact">
+                        <h4>⚡ Performance Impact:</h4>
+                        <ul>
+                            <li><strong>GPU Memory:</strong> Too many layers can exhaust VRAM</li>
+                            <li><strong>Layer Changes:</strong> Creating/destroying layers is expensive</li>
+                            <li><strong>Texture Upload:</strong> Large textures slow GPU transfer</li>
+                            <li><strong>Overdraw:</strong> Multiple transparent layers reduce performance</li>
+                        </ul>
+
+                        <div class="code-block">
+                            <div class="code-title">Composite Operations</div>
+                            <br />
+
+                            <span class="comment">// Composite-only operations (fastest)</span><br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">transform</span> =
+                            <span class="string">'translate3d(10px, 20px, 0)'</span>;<br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">opacity</span> =
+                            <span class="string">'0.8'</span>;<br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">filter</span> =
+                            <span class="string">'brightness(1.2)'</span>;
+                            <span class="comment">// GPU filters</span>
+                            <br /><br />
+
+                            <span class="comment">// Layer creation triggers</span><br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">willChange</span> =
+                            <span class="string">'transform'</span>;<br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">transform</span> =
+                            <span class="string">'translateZ(0)'</span>;
+                            <span class="comment">// hack</span><br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">position</span> =
+                            <span class="string">'fixed'</span>;<br />
+                            <span class="property">element</span>.<span class="property">style</span>.<span
+                                class="property">opacity</span> =
+                            <span class="string">'0.99'</span>;
+                            <span class="comment">// creates layer</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="optimization-tips">
+                    <strong>🚀 Composite Optimization:</strong>
+                    <ul>
+                        <li><strong>Prefer Transforms:</strong> Use translate3d() instead of changing left/top</li>
+                        <li><strong>Strategic Layering:</strong> Create layers only when beneficial</li>
+                        <li><strong>Clean Up Layers:</strong> Remove <code>will-change</code> after animations</li>
+                        <li><strong>Monitor Memory:</strong> Too many layers can cause crashes</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Stage 10: Display & Interaction -->
+            <div class="stage interaction">
+                <div class="stage-header">
+                    <div class="stage-icon">🖱️</div>
+                    <div class="stage-title">Phase 10: Display & Interaction (Ongoing)</div>
+                </div>
+
+                <div class="stage-content">
+                    <div class="process-details">
+                        <h4>🔄 Interaction Loop:</h4>
+
+                        <div class="code-block">
+                            <div class="code-title">Continuous Interaction Cycle</div>
+                            <br />
+
+                            <span class="number">1.</span> <span class="keyword">Frame Display</span><br />
+                            • GPU presents frame to screen<br />
+                            • Vsync synchronization (60fps = 16.67ms)
+                            <br /><br />
+
+                            <span class="number">2.</span> <span class="keyword">Event Processing</span><br />
+                            • Mouse clicks, keyboard input<br />
+                            • Touch events, scroll events<br />
+                            • Resize, orientation changes
+                            <br /><br />
+
+                            <span class="number">3.</span> <span class="keyword">JavaScript Event Handlers</span><br />
+                            • DOM event listeners execute<br />
+                            • State updates, animations<br />
+                            • Virtual DOM reconciliation (React)
+                            <br /><br />
+
+                            <span class="number">4.</span> <span class="keyword">Animation Frames</span><br />
+                            • requestAnimationFrame callbacks<br />
+                            • CSS animations, transitions<br />
+                            • Web API animations
+                            <br /><br />
+
+                            <span class="number">5.</span> <span class="keyword">Garbage Collection</span><br />
+                            • Memory cleanup (can cause jank)<br />
+                            • Object deallocation
+                            <br /><br />
+
+                            <span class="operator">→</span> Back to Style Calculation if changes made
+                        </div>
+                    </div>
+
+                    <div class="performance-impact">
+                        <h4>⚡ Performance Impact:</h4>
+                        <ul>
+                            <li><strong>Frame Budget:</strong> 16.67ms budget for 60fps</li>
+                            <li><strong>Event Handler Cost:</strong> Heavy handlers block rendering</li>
+                            <li><strong>Animation Performance:</strong> Jank from expensive operations</li>
+                            <li><strong>Memory Pressure:</strong> GC pauses cause frame drops</li>
+                        </ul>
+
+                        <div class="code-block">
+                            <div class="code-title">Performance-Aware Event Handling</div>
+                            <br />
+
+                            <span class="comment">// Throttle scroll events to 60fps max</span><br />
+                            <span class="keyword">let</span> <span class="property">ticking</span> =
+                            <span class="value">false</span>;
+                            <br /><br />
+
+                            <span class="keyword">function</span> <span class="function">updateAnimation</span>()
+                            {<br />
+                            &nbsp;&nbsp;<span class="comment">// Expensive animation logic</span><br />
+                            &nbsp;&nbsp;<span class="property">ticking</span> = <span class="value">false</span>;<br />
+                            }
+                            <br /><br />
+
+                            <span class="keyword">function</span> <span class="function">onScroll</span>() {<br />
+                            &nbsp;&nbsp;<span class="keyword">if</span> (!<span class="property">ticking</span>) {<br />
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="function">requestAnimationFrame</span>(<span
+                                class="property">updateAnimation</span>);<br />
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">ticking</span> = <span
+                                class="value">true</span>;<br />
+                            &nbsp;&nbsp;}<br />
+                            }
+                            <br /><br />
+
+                            <span class="property">window</span>.<span class="function">addEventListener</span>(
+                            <span class="string">'scroll'</span>,
+                            <span class="property">onScroll</span>);
+                        </div>
+                    </div>
+                </div>
+
+                <div class="optimization-tips">
+                    <strong>🚀 Interaction Optimization:</strong>
+                    <ul>
+                        <li><strong>Passive Event Listeners:</strong> Don't block scrolling</li>
+                        <li><strong>Debounce/Throttle:</strong> Limit expensive event handlers</li>
+                        <li><strong>Virtual Lists:</strong> Handle large datasets efficiently</li>
+                        <li><strong>Worker Threads:</strong> Offload heavy computation</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Performance Timeline -->
+        <div class="critical-path">
+            <h3>⏱️ Real-World Performance Timeline</h3>
+
+            <div class="waterfall" role="list" aria-label="Typical page load sequence">
+                <h4>Typical Page Load Sequence:</h4>
+
+                <div class="waterfall-item" role="listitem">
+                    <span class="label">DNS + TCP</span>
+                    <div class="waterfall-bar dns" style="width:100px;">0-150ms</div>
+                </div>
+
+                <div class="waterfall-item" role="listitem">
+                    <span class="label">Request/Response</span>
+                    <div class="waterfall-bar request" style="width:200px;">150-400ms</div>
+                </div>
+
+                <div class="waterfall-item" role="listitem">
+                    <span class="label">HTML Parse</span>
+                    <div class="waterfall-bar dom-parse" style="width:80px;">400-450ms</div>
+                </div>
+
+                <div class="waterfall-item" role="listitem">
+                    <span class="label">CSS Download</span>
+                    <div class="waterfall-bar css-parse" style="width:120px;">200-350ms (parallel)</div>
+                </div>
+
+                <div class="waterfall-item" role="listitem">
+                    <span class="label">JS Download</span>
+                    <div class="waterfall-bar js-exec" style="width:180px;">250-450ms (parallel)</div>
+                </div>
+
+                <div class="waterfall-item" role="listitem">
+                    <span class="label">First Render</span>
+                    <div class="waterfall-bar render" style="width:50px;">450-470ms</div>
+                </div>
+
+                <div class="waterfall-item" role="listitem">
+                    <span class="label">JS Execution</span>
+                    <div class="waterfall-bar js-exec" style="width:300px;">470-800ms</div>
+                </div>
+
+                <div class="waterfall-item" role="listitem">
+                    <span class="label">Interactive</span>
+                    <div class="waterfall-bar response" style="width:400px;">800ms+ (TTI)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="interactive-demo">
+            <h3>📊 Key Performance Metrics</h3>
+            <div class="metric-grid">
+                <div class="metric">
+                    <strong>TTFB</strong><br>
+                    Time to First Byte<br>
+                    <small>Network + Server</small>
+                </div>
+                <div class="metric">
+                    <strong>FCP</strong><br>
+                    First Contentful Paint<br>
+                    <small>First content appears</small>
+                </div>
+                <div class="metric">
+                    <strong>LCP</strong><br>
+                    Largest Contentful Paint<br>
+                    <small>Main content loads</small>
+                </div>
+                <div class="metric">
+                    <strong>FID</strong><br>
+                    First Input Delay<br>
+                    <small>Interaction responsiveness</small>
+                </div>
+                <div class="metric">
+                    <strong>CLS</strong><br>
+                    Cumulative Layout Shift<br>
+                    <small>Visual stability</small>
+                </div>
+                <div class="metric">
+                    <strong>TTI</strong><br>
+                    Time to Interactive<br>
+                    <small>Fully functional</small>
+                </div>
+            </div>
+            <button class="demo-button" onclick="measurePerformance()">🚀 Measure This Page</button>
+        </div>
+
+        <!-- Critical Optimizations -->
+        <div class="optimization-tips" style="margin-top: 30px;">
+            <h3>🏆 Critical Performance Optimizations</h3>
+            <div class="metric-grid">
+                <div style="background: #e3f2fd; padding: 15px; border-radius: 8px;">
+                    <strong>🌐 Network</strong>
+                    <ul>
+                        <li>Use CDN</li>
+                        <li>Enable compression (gzip/brotli)</li>
+                        <li>HTTP/2 or HTTP/3</li>
+                        <li>Resource hints</li>
+                    </ul>
+                </div>
+                <div style="background: #f3e5f5; padding: 15px; border-radius: 8px;">
+                    <strong>📄 HTML/CSS</strong>
+                    <ul>
+                        <li>Critical CSS inline</li>
+                        <li>Minimize DOM depth</li>
+                        <li>Async/defer scripts</li>
+                        <li>Preload key resources</li>
+                    </ul>
+                </div>
+                <div style="background: #e8f5e8; padding: 15px; border-radius: 8px;">
+                    <strong>⚡ JavaScript</strong>
+                    <ul>
+                        <li>Code splitting</li>
+                        <li>Tree shaking</li>
+                        <li>Web Workers</li>
+                        <li>Lazy loading</li>
+                    </ul>
+                </div>
+                <div style="background: #fff3e0; padding: 15px; border-radius: 8px;">
+                    <strong>🎨 Rendering</strong>
+                    <ul>
+                        <li>Use transforms</li>
+                        <li>Avoid layout triggers</li>
+                        <li>GPU acceleration</li>
+                        <li>Virtual scrolling</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modern Browser Features -->
+        <div class="timing-info" style="margin-top: 30px;">
+            <h3>🔮 Modern Browser Optimizations</h3>
+
+            <div class="code-block">
+                <div class="code-title">Advanced Browser Features</div>
+                <br />
+
+                <span class="keyword">Preload Scanner:</span>
+                Looks ahead in HTML for resources while parsing
+                <br /><br />
+
+                <span class="keyword">Resource Prioritization:</span>
+                Critical resources loaded first
+                <br /><br />
+
+                <span class="keyword">HTTP/2 Push:</span>
+                Server can push resources proactively
+                <br /><br />
+
+                <span class="keyword">Service Workers:</span>
+                Cache resources for instant loading
+                <br /><br />
+
+                <span class="keyword">Intersection Observer:</span>
+                Efficient visibility detection
+                <br /><br />
+
+                <span class="keyword">ResizeObserver:</span>
+                Efficient size change detection
+                <br /><br />
+
+                <span class="keyword">Web Assembly:</span>
+                Near-native performance for heavy computation
+                <br /><br />
+
+                <span class="keyword">GPU Acceleration:</span>
+                More operations moved to GPU
+            </div>
+        </div>
+
+        <!-- Advanced Performance Techniques -->
+        <div class="critical-path" style="margin-top: 30px;">
+            <h3>🎯 Advanced Performance Techniques</h3>
+
+            <div class="code-block">
+                <div class="code-title">Modern Performance Patterns</div>
+                <br />
+
+                <span class="comment">// Resource Loading Strategies</span>
+                <br /><br />
+
+                <span class="tag">&lt;link</span> <span class="attribute">rel</span>=<span
+                    class="string">"preload"</span>
+                <span class="attribute">href</span>=<span class="string">"critical.css"</span>
+                <span class="attribute">as</span>=<span class="string">"style"</span><span class="tag">&gt;</span>
+                <br /><br />
+
+                <span class="tag">&lt;link</span> <span class="attribute">rel</span>=<span
+                    class="string">"prefetch"</span>
+                <span class="attribute">href</span>=<span class="string">"next-page.js"</span><span
+                    class="tag">&gt;</span>
+                <br /><br />
+
+                <span class="tag">&lt;link</span> <span class="attribute">rel</span>=<span
+                    class="string">"preconnect"</span>
+                <span class="attribute">href</span>=<span class="string">"https://fonts.googleapis.com"</span>
+                <span class="tag">&gt;</span>
+                <br /><br />
+
+                <span class="comment">// Critical CSS inline</span>
+                <br />
+
+                <span class="tag">&lt;style&gt;</span>
+                <br />
+                <span class="comment">/* Above-the-fold styles only */</span>
+                <br />
+                <span class="selector">.hero</span> { <span class="property">background</span>: <span
+                    class="value">#000</span>;
+                <span class="property">height</span>: <span class="value">100vh</span>; }
+                <br />
+                <span class="tag">&lt;/style&gt;</span>
+                <br /><br />
+
+                <span class="comment">// Non-critical CSS loaded asynchronously</span>
+                <br /><br />
+
+                <span class="tag">&lt;link</span> <span class="attribute">rel</span>=<span
+                    class="string">"preload"</span>
+                <span class="attribute">href</span>=<span class="string">"full.css"</span>
+                <span class="attribute">as</span>=<span class="string">"style"</span>
+                <span class="attribute">onload</span>=<span
+                    class="string">"this.onload=null;this.rel='stylesheet'"</span>
+                <span class="tag">&gt;</span>
+            </div>
+
+            <div class="code-block">
+                <div class="code-title">Performance Monitoring</div>
+                <br />
+
+                <span class="comment">// Core Web Vitals measurement</span>
+                <br />
+                <span class="keyword">import</span> { <span class="function">getCLS</span>, <span
+                    class="function">getFID</span>,
+                <span class="function">getFCP</span>, <span class="function">getLCP</span>, <span
+                    class="function">getTTFB</span> }
+                <span class="keyword">from</span> <span class="string">'web-vitals'</span>;
+                <br /><br />
+
+                <span class="function">getCLS</span>(<span class="property">console.log</span>); <span
+                    class="comment">// Cumulative Layout Shift</span>
+                <br />
+                <span class="function">getFID</span>(<span class="property">console.log</span>); <span
+                    class="comment">// First Input Delay</span>
+                <br />
+                <span class="function">getFCP</span>(<span class="property">console.log</span>); <span
+                    class="comment">// First Contentful Paint</span>
+                <br />
+                <span class="function">getLCP</span>(<span class="property">console.log</span>); <span
+                    class="comment">// Largest Contentful Paint</span>
+                <br />
+                <span class="function">getTTFB</span>(<span class="property">console.log</span>); <span
+                    class="comment">// Time to First Byte</span>
+                <br /><br />
+
+                <span class="comment">// Performance Observer API</span>
+                <br /><br />
+
+                <span class="keyword">const</span> <span class="property">observer</span> = <span
+                    class="keyword">new</span>
+                <span class="function">PerformanceObserver</span>(<span class="property">list</span> => {
+                <br />&nbsp;&nbsp;<span class="property">list</span>.<span class="function">getEntries</span>().<span
+                    class="function">forEach</span>(
+                <span class="property">entry</span> => {
+                <br />&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (<span class="property">entry</span>.<span
+                    class="property">entryType</span> ===
+                <span class="string">'largest-contentful-paint'</span>) {
+                <br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="property">console</span>.<span
+                    class="function">log</span>(
+                <span class="string">'LCP:'</span>, <span class="property">entry</span>.<span
+                    class="property">startTime</span>);
+                <br />&nbsp;&nbsp;&nbsp;&nbsp;}
+                <br />&nbsp;&nbsp;});
+                <br />});
+                <br /><br />
+
+                <span class="property">observer</span>.<span class="function">observe</span>({
+                <span class="property">entryTypes</span>: [<span class="string">'largest-contentful-paint'</span>]
+                });
+            </div>
+        </div>
+
+        <!-- Real-World Optimization Examples -->
+        <div class="stage" style="border-left-color: #2ecc71; margin-top: 30px;">
+            <div class="stage-header">
+                <div class="stage-icon">🚀</div>
+                <div class="stage-title">Real-World Optimization Examples</div>
+            </div>
+
+            <div class="stage-content">
+                <div class="process-details">
+                    <h4>🎯 Before vs After Optimization:</h4>
+
+                    <div class="code-block">
+                        <div class="code-title">❌ Unoptimized Code</div>
+                        <br />
+
+                        <span class="comment">// Causes layout thrashing</span><br /><br />
+
+                        <span class="keyword">for</span> (<span class="keyword">let</span> <span
+                            class="property">i</span> = <span class="number">0</span>;
+                        <span class="property">i</span> &lt; <span class="property">elements</span>.<span
+                            class="property">length</span>;
+                        <span class="property">i</span>++) {
+                        <br />&nbsp;&nbsp;<span class="property">elements</span>[<span class="property">i</span>].<span
+                            class="property">style</span>.<span class="property">left</span> =
+                        <span class="property">i</span> * <span class="number">10</span> + <span
+                            class="string">'px'</span>;
+                        <br />&nbsp;&nbsp;<span class="property">console</span>.<span class="function">log</span>(<span
+                            class="property">elements</span>[<span class="property">i</span>].<span
+                            class="property">offsetWidth</span>);
+                        <span class="comment">// Forces layout!</span>
+                        <br />}
+                        <br /><br />
+
+                        <span class="comment">// Blocks main thread</span><br />
+                        <span class="property">element</span>.<span class="function">addEventListener</span>(<span
+                            class="string">'scroll'</span>, () => {
+                        <br />&nbsp;&nbsp;<span class="comment">// Heavy computation on every scroll</span>
+                        <br />&nbsp;&nbsp;<span class="keyword">const</span> <span class="property">result</span> =
+                        <span class="function">expensiveCalculation</span>();
+                        <br />&nbsp;&nbsp;<span class="function">updateUI</span>(<span class="property">result</span>);
+                        <br />});
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-title">✅ Optimized Code</div>
+                        <br />
+
+                        <span class="comment">// Batch DOM operations</span><br /><br />
+
+                        <span class="keyword">const</span> <span class="property">positions</span> = [];<br />
+                        <span class="keyword">for</span> (<span class="keyword">let</span> <span
+                            class="property">i</span> = <span class="number">0</span>;
+                        <span class="property">i</span> &lt; <span class="property">elements</span>.<span
+                            class="property">length</span>;
+                        <span class="property">i</span>++) {
+                        <br />&nbsp;&nbsp;<span class="property">positions</span>.<span
+                            class="function">push</span>(<span class="property">elements</span>[<span
+                            class="property">i</span>].<span class="property">offsetWidth</span>);
+                        <span class="comment">// Read phase</span>
+                        <br />}
+                        <br />
+                        <span class="keyword">for</span> (<span class="keyword">let</span> <span
+                            class="property">i</span> = <span class="number">0</span>;
+                        <span class="property">i</span> &lt; <span class="property">elements</span>.<span
+                            class="property">length</span>;
+                        <span class="property">i</span>++) {
+                        <br />&nbsp;&nbsp;<span class="property">elements</span>[<span class="property">i</span>].<span
+                            class="property">style</span>.<span class="property">transform</span> =
+                        <span class="string">`translateX(</span>${<span class="property">i</span> * <span
+                            class="number">10</span>}<span class="string">px)`</span>;
+                        <span class="comment">// Write phase, no layout</span>
+                        <br />}
+                        <br /><br />
+
+                        <span class="comment">// Throttled scroll with requestAnimationFrame</span><br /><br />
+
+                        <span class="keyword">let</span> <span class="property">ticking</span> = <span
+                            class="value">false</span>;<br />
+                        <span class="property">element</span>.<span class="function">addEventListener</span>(<span
+                            class="string">'scroll'</span>, () => {
+                        <br />&nbsp;&nbsp;<span class="keyword">if</span> (!<span class="property">ticking</span>) {
+                        <br />&nbsp;&nbsp;&nbsp;&nbsp;<span class="function">requestAnimationFrame</span>(() => {
+                        <br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> <span
+                            class="property">result</span> = <span class="function">expensiveCalculation</span>();
+                        <br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="function">updateUI</span>(<span
+                            class="property">result</span>);
+                        <br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="property">ticking</span> = <span
+                            class="value">false</span>;
+                        <br />&nbsp;&nbsp;&nbsp;&nbsp;});
+                        <br />&nbsp;&nbsp;&nbsp;&nbsp;<span class="property">ticking</span> = <span
+                            class="value">true</span>;
+                        <br />&nbsp;&nbsp;}
+                        <br />}, { <span class="property">passive</span>: <span class="value">true</span> }); <span
+                            class="comment">// Passive listener</span>
+                    </div>
+                </div>
+
+                <div class="performance-impact">
+                    <h4>📊 Performance Impact Results:</h4>
+
+                    <div class="metric-grid">
+                        <div class="metric">
+                            <strong>Layout Time</strong><br />
+                            Before: 45ms<br />
+                            After: 2ms<br />
+                            <span style="color: #4CAF50;">95% improvement</span>
+                        </div>
+
+                        <div class="metric">
+                            <strong>Scroll Performance</strong><br />
+                            Before: 12fps<br />
+                            After: 60fps<br />
+                            <span style="color: #4CAF50;">5x smoother</span>
+                        </div>
+
+                        <div class="metric">
+                            <strong>JavaScript Execution</strong><br />
+                            Before: 120ms<br />
+                            After: 8ms<br />
+                            <span style="color: #4CAF50;">93% faster</span>
+                        </div>
+
+                        <div class="metric">
+                            <strong>Memory Usage</strong><br />
+                            Before: 45MB<br />
+                            After: 12MB<br />
+                            <span style="color: #4CAF50;">73% reduction</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Budget -->
+        <div class="warning" style="margin-top: 30px;">
+            <h3>💰 Performance Budget Guidelines</h3>
+
+            <div class="code-block">
+                <div class="code-title">Recommended Performance Budget</div>
+                <br />
+
+                <span class="keyword">Network:</span><br />
+                • <span class="property">Total Page Weight:</span> &lt; <span class="number">2MB</span><br />
+                • <span class="property">HTML:</span> &lt; <span class="number">50KB</span><br />
+                • <span class="property">CSS:</span> &lt; <span class="number">150KB</span><br />
+                • <span class="property">JavaScript:</span> &lt; <span class="number">500KB</span><br />
+                • <span class="property">Images:</span> &lt; <span class="number">1.5MB</span>
+                <br /><br />
+
+                <span class="keyword">Timing Goals:</span><br />
+                • <span class="property">TTFB:</span> &lt; <span class="number">200ms</span><br />
+                • <span class="property">FCP:</span> &lt; <span class="number">1.8s</span><br />
+                • <span class="property">LCP:</span> &lt; <span class="number">2.5s</span><br />
+                • <span class="property">FID:</span> &lt; <span class="number">100ms</span><br />
+                • <span class="property">CLS:</span> &lt; <span class="number">0.1</span>
+                <br /><br />
+
+                <span class="keyword">Runtime Performance:</span><br />
+                • <span class="property">Main Thread:</span> &lt; <span class="number">50ms</span> blocks<br />
+                • <span class="property">Memory:</span> &lt; <span class="number">100MB</span> peak<br />
+                • <span class="property">Frame Rate:</span> ≥ <span class="number">60fps</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function measurePerformance() {
+            if ('performance' in window) {
+                const timing = performance.timing;
+                const navigation = performance.getEntriesByType('navigation')[0];
+
+                const metrics = {
+                    'DNS Lookup': timing.domainLookupEnd - timing.domainLookupStart,
+                    'TCP Connection': timing.connectEnd - timing.connectStart,
+                    'Request/Response': timing.responseEnd - timing.requestStart,
+                    'DOM Parse': timing.domContentLoadedEventEnd - timing.domLoading,
+                    'Total Load Time': timing.loadEventEnd - timing.navigationStart
+                };
+
+                let report = '📊 Performance Report:\n\n';
+                for (const [metric, time] of Object.entries(metrics)) {
+                    report += `${metric}: ${time}ms\n`;
+                }
+
+                // Core Web Vitals if available
+                if (navigation) {
+                    report += `\n🎯 Core Web Vitals:\n`;
+                    report += `First Contentful Paint: ${navigation.loadEventEnd - navigation.fetchStart}ms\n`;
+                }
+
+                // Add performance grade
+                const totalTime = timing.loadEventEnd - timing.navigationStart;
+                let grade = 'F';
+                if (totalTime < 1000) grade = 'A';
+                else if (totalTime < 2000) grade = 'B';
+                else if (totalTime < 3000) grade = 'C';
+                else if (totalTime < 5000) grade = 'D';
+
+                report += `\n🏆 Performance Grade: ${grade}`;
+
+                alert(report);
+            } else {
+                alert('Performance API not supported in this browser');
+            }
+        }
+
+        // Add interactive hover effects with performance considerations
+        document.querySelectorAll('.stage').forEach(stage => {
+            stage.addEventListener('mouseenter', () => {
+                // Use transform for better performance
+                stage.style.transform = 'translateY(-5px) scale(1.02)';
+                stage.style.borderLeftWidth = '8px';
+            }, { passive: true });
+
+            stage.addEventListener('mouseleave', () => {
+                stage.style.transform = 'translateY(0) scale(1)';
+                stage.style.borderLeftWidth = '5px';
+            }, { passive: true });
+        });
+
+        // Simulate performance measurement
+        if ('PerformanceObserver' in window) {
+            const observer = new PerformanceObserver(list => {
+                list.getEntries().forEach(entry => {
+                    if (entry.entryType === 'measure') {
+                        console.log(`${entry.name}: ${entry.duration}ms`);
+                    }
+                });
+            });
+            observer.observe({ entryTypes: ['measure'] });
+        }
+
+        // Example of performance marking
+        performance.mark('page-interactive');
+        performance.measure('time-to-interactive', 'navigationStart', 'page-interactive');
+    </script>
+</body>
+
+</html>
